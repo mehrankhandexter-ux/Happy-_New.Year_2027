@@ -109,6 +109,11 @@ h1,h2{font-weight:400;margin:0 0 22px;font-size:24px}
 .th.has img{display:block}.th.has span{display:none}
 #mpick{position:absolute;top:2px;left:12px;z-index:21;font-size:16px;padding:8px;color:var(--soft);cursor:pointer}
 .nopick .thumbs,.nopick #mpick{display:none}
+/* message page */
+.ap{width:100%;max-height:62vh;overflow-y:auto;background:rgba(255,255,255,.82);border-radius:14px;padding:22px 20px;text-align:left;box-shadow:0 12px 30px rgba(214,69,111,.15);-webkit-overflow-scrolling:touch}
+.ap p{font-size:13.5px;line-height:1.75;margin:0 0 12px;color:#5a4650;opacity:0;transform:translateY(8px);transition:all .9s}
+.ap p:last-child{margin-bottom:0}
+.ap p.on{opacity:1;transform:none}
 /* heart tree */
 .tree{width:100%;max-width:300px;height:auto;max-height:44vh;overflow:visible}
 .lf{opacity:0}
@@ -203,6 +208,13 @@ h1,h2{font-weight:400;margin:0 0 22px;font-size:24px}
   <button class="btn" id="b7">Continue</button>
 </section>
 
+<!-- message page -->
+<section class="scr" id="sn">
+  <p class="kicker">Before the year ends</p>
+  <div class="ap" id="ap"></div>
+  <button class="btn" id="bx">Continue</button>
+</section>
+
 <!-- 9 heart tree -->
 <section class="scr" id="s8">
   <p class="tw">and… make it count</p>
@@ -244,18 +256,19 @@ const C={
   reasons:["Your kindness makes the world a little more beautiful.💝","♥ Your smile brings warmth and happiness.","Your words leave beautiful impressions.💕"],
   gifts:["May every morning feel like a gift.","A year full of laughter.","Dreams that finally say yes."],
   letter:["Another year, another beautiful chapter. I just want to say thank you for your kindness, your beautiful smile, and the positivity you bring into the lives of people around you.","As we welcome 2027, I sincerely pray that Allah fills your life with endless happiness, peace, success, and countless beautiful moments.","May every silent prayer of your heart be answered, and may this year bring you everything your heart wishes for and even more.","With warm wishes & respect, Abdullah ❤️."],
+  note:["Saal ka aakhri din hai, socha jaate jaate dil ki ek baat keh doon…","Agar kabhi anjaane mein meri kisi baat se aapka dil dukha ho, toh mujhe maaf kar dijiyega. Mera irada kabhi bhi aapko takleef dena nahi tha.","Pata nahi naye saal mein zindagi kis taraf le jaaye, baatein pehle jaisi rahengi ya nahi… Lekin aapke liye meri dua hamesha rahegi.","Allah kare aapki zindagi mein itni khushiyan aayein ke kabhi kisi cheez ki kami mehsoos na ho. Aapki har dua qubool ho aur chehre par ye muskurahat hamesha rahe.","Bas jaate jaate itna hi kahunga, apna bohat khayal rakhiyega. 🤍"],
   msg:"May this year be as extraordinary as you are."
 };
 // =====================================
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const N=10;let cur=-1,muted=false,ac;
+const N=11;let cur=-1,muted=false,ac;
 const bar=$('#bar');for(let i=0;i<N;i++)bar.appendChild(document.createElement('i'));
 function beep(f=660,d=.12,t='sine',v=.07){if(muted)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 const bgm=new Audio();bgm.loop=true;bgm.volume=.5;if(C.music)bgm.src=C.music;
 $('#mute').onclick=()=>{muted=!muted;bgm.muted=muted;$('#mute').style.opacity=muted?.35:1;beep(520)};
 $('#mfile').onchange=e=>{const f=e.target.files[0];if(!f)return;bgm.src=URL.createObjectURL(f);if(cur>=0)bgm.play().catch(()=>{})};
 if(!C.showPickers)document.body.classList.add('nopick');
-function go(i){cur=i;$$('.scr:not(#lock)').forEach((s,k)=>s.classList.toggle('on',k===i));$$('#bar i').forEach((b,k)=>b.classList.toggle('on',k===i));if(i===8)tree();if(i===9)finale();}
+function go(i){cur=i;$$('.scr:not(#lock)').forEach((s,k)=>s.classList.toggle('on',k===i));$$('#bar i').forEach((b,k)=>b.classList.toggle('on',k===i));if(i===8)apology();if(i===9)tree();if(i===10)finale();}
 const show=id=>$(id).classList.add('show');
 // confetti
 const cv=$('#fx'),cx=cv.getContext('2d');let P=[];
@@ -304,15 +317,21 @@ $('#b2').onclick=()=>go(3);
 $('#letter').innerHTML=`<p class="dear">Dear ${C.to},</p>${C.letter.map(p=>`<p>${p}</p>`).join('')}<p class="sig">Always, ${C.from}</p>`;
 $('#seal').onclick=()=>{$('#seal').style.display='none';$('#lh').style.display='none';$('#lk').style.display='none';$('#letter').classList.add('show');beep(480,.3);setTimeout(()=>show('#b7'),1200)};
 $('#b7').onclick=()=>go(8);
-// 8 heart tree
+// 8 message page
+let apDone=false;
+function apology(){if(apDone)return;apDone=true;const a=$('#ap');a.innerHTML=C.note.map(t=>'<p>'+t+'</p>').join('');
+  [...a.querySelectorAll('p')].forEach((p,i)=>setTimeout(()=>p.classList.add('on'),600+i*1300));
+  setTimeout(()=>show('#bx'),600+(C.note.length+1)*1300)}
+$('#bx').onclick=()=>go(9);
+// 9 heart tree
 let treeBuilt=false;
 function tree(){const svg=$('#tree');if(!treeBuilt){treeBuilt=true;const L=$('#leaves'),Pt=$('#petals'),cols=['#f58aa8','#ef6f8f','#f9a6b8','#f7a44b','#f9c75e','#e85d86'],NS='http://www.w3.org/2000/svg';
     const mk=(par,x,y,r,sc,c,cls,delay)=>{const g=document.createElementNS(NS,'g');g.setAttribute('class',cls);g.style.animationDelay=delay+'s';const u=document.createElementNS(NS,'use');u.setAttribute('href','#hp');u.setAttribute('transform',`translate(${x} ${y}) rotate(${r}) scale(${sc})`);u.setAttribute('fill',c);g.appendChild(u);par.appendChild(g);return g};
     let n=0,guard=0;while(n<520&&guard++<40000){const x=(Math.random()*2.7-1.35),y=(Math.random()*2.5-1.25),v=Math.pow(x*x+y*y-1,3)-x*x*y*y*y;if(v>0)continue;const px=150+x*88,py=128-y*88+8;L&&mk(L,px,py,Math.random()*70-35,.24+Math.random()*.22,cols[n%cols.length],'lf',((215-py)/190*2.4+Math.random()*.3).toFixed(2));n++}
     for(let i=0;i<14;i++){const px=80+Math.random()*140,py=90+Math.random()*100;const g=mk(Pt,px,py,Math.random()*60-30,.3+Math.random()*.15,cols[i%cols.length],'fp',(3+Math.random()*5).toFixed(1));g.style.setProperty('--dx',(Math.random()*60-30)+'px');g.style.setProperty('--r',(Math.random()*300-150)+'deg');g.style.animationDelay=(3+Math.random()*5).toFixed(1)+'s'}}
   svg.classList.add('bloom');setTimeout(()=>show('#b8'),3200)}
-$('#b8').onclick=()=>go(9);
-// 9 finale
+$('#b8').onclick=()=>go(10);
+// 10 finale
 function finale(){$('#fmsg').textContent=`${C.msg.replace(/\.$/,'')}, ${C.to}.`;$('#fsig').textContent=`With love, ${C.from}`;const f=$('#fin');f.classList.remove('show');$('#glass').classList.remove('clink');
   setTimeout(()=>{$('#glass').classList.add('clink');beep(1046,.5,'triangle');$('#fk').textContent='Cheers';f.classList.add('show');burst(innerWidth/2,180,90);setTimeout(()=>burst(innerWidth/3,260,50),400);setTimeout(()=>burst(innerWidth*.7,240,50),700)},1400)}
 $('#again').onclick=()=>{$$('.bl').forEach(b=>b.remove());location.reload()};
